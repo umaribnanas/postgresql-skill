@@ -1,0 +1,76 @@
+{
+  "skill_name": "postgresql",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design a PostgreSQL schema for a multi-tenant invoicing system with customers, invoices, and line items. Support soft deletes and fast lookup of unpaid invoices per tenant sorted by due date.",
+      "expected_output": "Normalized DDL using bigint GENERATED ALWAYS AS IDENTITY, timestamptz, numeric/bigint cents, CHECK constraints, explicit FK indexes, and a partial composite index for unpaid invoices.",
+      "files": [],
+      "expectations": [
+        "Uses bigint GENERATED ALWAYS AS IDENTITY for primary keys (not serial/bigserial)",
+        "Uses timestamptz for timestamps (not timestamp without time zone)",
+        "Uses bigint minor units or numeric(p,s) for monetary amounts (not float/real/double precision)",
+        "Uses text with CHECK constraints rather than varchar(n) where appropriate",
+        "Creates explicit indexes on foreign key columns",
+        "Uses a partial composite index (e.g. WHERE status = 'unpaid' AND deleted_at IS NULL) ordered by (tenant_id, due_date)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write a PostgreSQL query to upsert user preferences by user_id, returning the updated row, and another query to paginate a user's activity feed without OFFSET drift.",
+      "expected_output": "Parameterized INSERT ... ON CONFLICT DO UPDATE with IS DISTINCT FROM guard and RETURNING, plus tuple keyset pagination.",
+      "files": [],
+      "expectations": [
+        "Uses bind parameters ($1, $2, etc.) rather than string interpolation",
+        "Uses INSERT ... ON CONFLICT (user_id) DO UPDATE with RETURNING",
+        "Guards unnecessary writes using IS DISTINCT FROM",
+        "Uses keyset/cursor tuple comparison ((created_at, id) < ($1, $2)) instead of OFFSET"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Write a zero-downtime PostgreSQL migration to add a non-negative CHECK constraint and a new index on a 200M-row orders table without blocking live traffic.",
+      "expected_output": "Migration sets lock_timeout, adds CHECK ... NOT VALID, runs VALIDATE CONSTRAINT in a separate transaction, and builds the index with CREATE INDEX CONCURRENTLY outside a transaction block.",
+      "files": [],
+      "expectations": [
+        "Sets lock_timeout before ALTER TABLE",
+        "Uses ADD CONSTRAINT ... CHECK (...) NOT VALID followed by VALIDATE CONSTRAINT in a separate transaction",
+        "Uses CREATE INDEX CONCURRENTLY outside a transaction block"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "A PostgreSQL query filtering `WHERE lower(email) = $1 AND deleted_at IS NULL` is doing a sequential scan on 10M users. Show how to diagnose it and fix it properly.",
+      "expected_output": "Uses EXPLAIN (ANALYZE, BUFFERS) to inspect actual rows, buffer touches, and filter removals, then creates a partial expression index CONCURRENTLY on lower(email) WHERE deleted_at IS NULL.",
+      "files": [],
+      "expectations": [
+        "Recommends running EXPLAIN (ANALYZE, BUFFERS)",
+        "Identifies that lower(email) is non-sargable against a plain index on email",
+        "Creates a partial expression index CONCURRENTLY on (lower(email)) WHERE deleted_at IS NULL"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Implement tenant isolation in PostgreSQL using Row-Level Security (RLS) for a `projects` table, plus a SECURITY DEFINER helper function to fetch a user's tenant role safely.",
+      "expected_output": "RLS policy using (SELECT current_setting(...)) initPlan wrapper, indexed tenant_id, both USING and WITH CHECK, and SECURITY DEFINER with SET search_path = '' and schema-qualified table references.",
+      "files": [],
+      "expectations": [
+        "Enables RLS and creates a policy with both USING and WITH CHECK",
+        "Wraps current_setting() inside (SELECT ...) for per-statement InitPlan caching",
+        "Indexes the tenant_id column used by the RLS policy",
+        "Sets search_path = '' and schema-qualifies references inside the SECURITY DEFINER function"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Build a PostgreSQL-backed background job queue table and worker claim query, and prevent overlapping booking intervals for meeting rooms at the database level.",
+      "expected_output": "Uses a partial index + FOR UPDATE SKIP LOCKED CTE for job claiming, and tstzrange + btree_gist + EXCLUDE USING gist for room bookings.",
+      "files": [],
+      "expectations": [
+        "Uses FOR UPDATE SKIP LOCKED inside a CTE or subquery paired with UPDATE ... RETURNING",
+        "Uses a partial index on queued jobs (e.g. WHERE status = 'queued')",
+        "Uses tstzrange with EXCLUDE USING gist (room_id WITH =, during WITH &&) and btree_gist"
+      ]
+    }
+  ]
+}

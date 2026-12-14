@@ -1,0 +1,12 @@
+{
+  "name": "postgresql",
+  "displayName": "PostgreSQL",
+  "version": "0.1.0",
+  "description": "Production PostgreSQL guidance covering schema design, CRUD patterns, indexing, EXPLAIN query tuning, zero-downtime migrations, runtime diagnostics, security/RLS, and advanced native features.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Review this PostgreSQL schema and suggest indexes, constraints, and types",
+    "Analyze this EXPLAIN (ANALYZE, BUFFERS) plan and optimize the slow query",
+    "Write a zero-downtime migration to alter a large table without blocking traffic"
+  ]
+}
