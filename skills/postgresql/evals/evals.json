@@ -71,6 +71,18 @@
         "Uses a partial index on queued jobs (e.g. WHERE status = 'queued')",
         "Uses tstzrange with EXCLUDE USING gist (room_id WITH =, during WITH &&) and btree_gist"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "We want UUID primary keys and fuzzy/hierarchical search on a PostgreSQL 16 database. Which extensions should we enable, how should we generate UUIDs, and where should extensions be installed?",
+      "expected_output": "Uses native uuid (16-byte) type, recommends UUIDv7 via pg_uuidv7 or app generation (or built-in gen_random_uuid() for v4 without uuid-ossp), uses pg_trgm + GIN and ltree + GiST, and installs relocatable extensions into a dedicated schema.",
+      "files": [],
+      "expectations": [
+        "Stores UUIDs in native 16-byte uuid type (not text/varchar)",
+        "Uses core gen_random_uuid() (PG 13+) rather than needlessly installing uuid-ossp for v4, or explains UUIDv7 via pg_uuidv7 / app on PG 16",
+        "Recommends pg_trgm with GIN (gin_trgm_ops) for fuzzy/substring search and ltree with GiST for hierarchical paths",
+        "Installs relocatable extensions into a dedicated schema (e.g. extensions) rather than public"
+      ]
     }
   ]
 }

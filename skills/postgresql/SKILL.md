@@ -25,7 +25,7 @@ Production PostgreSQL engineering reference for SQL, schema architecture, query 
 
 ### Schema & Types → [rules/schema-and-types.md](./rules/schema-and-types.md)
 
-- **Use `bigint GENERATED ALWAYS AS IDENTITY`** for surrogate primary keys — never `serial`/`bigserial` on new tables.
+- **Use `bigint GENERATED ALWAYS AS IDENTITY`** for surrogate primary keys — never `serial`/`bigserial` on new tables. For UUIDs, use native 16-byte `uuid` with `uuidv7()` (PG 18+) or `gen_random_uuid()` (PG 13+); see [rules/extensions.md](./rules/extensions.md).
 - **Always use `timestamptz` (`timestamp with time zone`)**, never `timestamp` (without time zone).
 - **Never use `float`/`real`/`double precision` for money or exact decimals.** Use `numeric(p, s)` or integer minor units (`bigint`).
 - **Use `text` over `varchar(n)`.** Add a `CHECK (char_length(col) <= n)` constraint when a max length is actually required; `text` and `varchar(n)` share identical storage and performance, and `CHECK` constraints can be changed without table rewrites.
@@ -135,7 +135,8 @@ RETURNING jobs.*;
 | Real-time events | `LISTEN` / `NOTIFY` (with transactional outbox) | [advanced-features.md](./rules/advanced-features.md) |
 | Multi-tenant isolation | Row-Level Security (`CREATE POLICY`) | [security.md](./rules/security.md) |
 | Large time-series tables | Declarative `RANGE` partitioning + `BRIN` | [schema-and-types.md](./rules/schema-and-types.md) |
-| Vector similarity search | `pgvector` (`HNSW` / `IVFFlat`) | [advanced-features.md](./rules/advanced-features.md) |
+| Vector similarity search | `pgvector` (`HNSW` / `IVFFlat`) | [extensions.md](./rules/extensions.md) |
+| UUIDs & extensions | `gen_random_uuid()`, `uuidv7()`, `pg_trgm`, `postgis`, `ltree` | [extensions.md](./rules/extensions.md) |
 
 ## Diagnostic & Review Workflow
 
@@ -153,5 +154,6 @@ RETURNING jobs.*;
 - [rules/migrations.md](./rules/migrations.md) — Expand-and-contract, `lock_timeout`, `NOT VALID`, safe backfills, lock matrix
 - [rules/diagnostics.md](./rules/diagnostics.md) — `pg_stat_activity`, locks, autovacuum, bloat, wraparound, cache hit ratio, WAL
 - [rules/security.md](./rules/security.md) — Roles, privileges, RLS patterns, `SECURITY DEFINER`, `search_path`, TLS & auth
-- [rules/advanced-features.md](./rules/advanced-features.md) — `JSONB`, FTS, `SKIP LOCKED`, `LISTEN`/`NOTIFY`, advisory locks, range/exclusion constraints, triggers, extensions
+- [rules/advanced-features.md](./rules/advanced-features.md) — `JSONB`, FTS, `SKIP LOCKED`, `LISTEN`/`NOTIFY`, advisory locks, range/exclusion constraints, triggers
+- [rules/extensions.md](./rules/extensions.md) — UUIDs (`uuidv7()`, `gen_random_uuid()`, `uuid-ossp`, `pg_uuidv7`) and core/ecosystem extensions (`pg_trgm`, `postgis`, `pgvector`, `ltree`, `pg_repack`, `hypopg`)
 - [scripts/inspect-db.sql](./scripts/inspect-db.sql) — Read-only `psql` diagnostic query suite

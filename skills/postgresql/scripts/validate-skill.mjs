@@ -75,7 +75,14 @@ for (const file of mdFiles) {
   }
 }
 
-// 4. Validate evals.json
+// 4. Validate plugin always-on rules/AGENTS.md
+const agentsMdPath = path.join(rootDir, "rules", "AGENTS.md");
+assert(fs.existsSync(agentsMdPath), "Missing rules/AGENTS.md for plugin");
+const agentsMd = fs.readFileSync(agentsMdPath, "utf8");
+assert(!agentsMd.startsWith("---"), "Plugin rules/AGENTS.md must be plain markdown with no YAML frontmatter");
+assert(Buffer.byteLength(agentsMd, "utf8") <= 24000, "rules/AGENTS.md exceeds 24,000 byte limit");
+
+// 5. Validate evals.json
 const evalsPath = path.join(skillDir, "evals", "evals.json");
 assert(fs.existsSync(evalsPath), "Missing evals/evals.json");
 const evals = JSON.parse(fs.readFileSync(evalsPath, "utf8"));

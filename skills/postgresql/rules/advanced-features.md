@@ -160,10 +160,4 @@ Prefer `*_xact_lock` over session-level `pg_advisory_lock` so pooled connections
 ## Triggers & high-value extensions
 
 - **Triggers**: Keep triggers short, deterministic, and side-effect-free. Use `BEFORE UPDATE` for `updated_at = now()` (skipping no-op updates with `WHEN (OLD.* IS DISTINCT FROM NEW.*)`).
-- **Essential extensions**:
-  - `pg_stat_statements` — query performance telemetry
-  - `pg_trgm` — trigram similarity & fast `ILIKE '%...%'`
-  - `btree_gist` — combining scalar `=` with range `&&` in `EXCLUDE` constraints
-  - `citext` — case-insensitive text (or prefer `lower(col)` expression indexes / nondeterministic case-insensitive collations for better index predictability)
-  - `pgcrypto` — cryptographic hashing / `gen_random_bytes` (note: `gen_random_uuid()` is built into core PG 13+)
-  - `pgvector` — vector embeddings with `HNSW` / `IVFFlat` similarity indexes
+- **Essential extensions**: See [extensions.md](./extensions.md) for full details on UUID generation (`gen_random_uuid()`, `uuidv7()`, `uuid-ossp`, `pg_uuidv7`) plus `pg_stat_statements`, `pg_trgm`, `btree_gist`, `unaccent`, `citext`, `ltree`, `postgis`, `pgvector`, `pg_repack`, `pg_partman`, `pg_cron`, and `hypopg`.
