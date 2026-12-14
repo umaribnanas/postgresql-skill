@@ -82,7 +82,20 @@ const agentsMd = fs.readFileSync(agentsMdPath, "utf8");
 assert(!agentsMd.startsWith("---"), "Plugin rules/AGENTS.md must be plain markdown with no YAML frontmatter");
 assert(Buffer.byteLength(agentsMd, "utf8") <= 24000, "rules/AGENTS.md exceeds 24,000 byte limit");
 
-// 5. Validate evals.json
+// 5. Validate mcp_config.json
+const mcpConfigPath = path.join(rootDir, "mcp_config.json");
+assert(fs.existsSync(mcpConfigPath), "Missing mcp_config.json for plugin");
+const mcpConfig = JSON.parse(fs.readFileSync(mcpConfigPath, "utf8"));
+assert(mcpConfig.mcpServers && typeof mcpConfig.mcpServers === "object", "mcp_config.json must define mcpServers");
+for (const [serverName, serverCfg] of Object.entries(mcpConfig.mcpServers)) {
+  assert(serverName.startsWith("postgresql"), `MCP server name must be prefixed with "postgresql": ${serverName}`);
+  assert(
+    (typeof serverCfg.command === "string" && serverCfg.command.length > 0) || typeof serverCfg.url === "string",
+    `MCP server ${serverName} must specify command or url`
+  );
+}
+
+// 6. Validate evals.json
 const evalsPath = path.join(skillDir, "evals", "evals.json");
 assert(fs.existsSync(evalsPath), "Missing evals/evals.json");
 const evals = JSON.parse(fs.readFileSync(evalsPath, "utf8"));

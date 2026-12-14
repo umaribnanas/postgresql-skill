@@ -4,6 +4,7 @@ A comprehensive, ORM-agnostic PostgreSQL skill and Antigravity plugin covering i
 
 ## What's Included
 
+- **`mcp_config.json`** — Attaches `@microsoft/postgres-mcp` (`postgresql-mcp`) over stdio via `pnpm` so agents can inspect live PostgreSQL schemas, run diagnostics, and explain plans safely without storing credentials in the repo.
 - **`rules/AGENTS.md`** — Always-on concise PostgreSQL guardrails loaded when the Antigravity plugin is enabled.
 - **`skills/postgresql/SKILL.md`** — Core PostgreSQL principles, critical rules, quick-reference patterns, and progressive links to deep guides.
 - **`skills/postgresql/rules/`**:
@@ -40,4 +41,19 @@ pnpm dlx skills add <owner>/postgresql-skill -g
 ```bash
 pnpm validate
 pnpm skills:list
+```
+
+### Live Database MCP Setup (Antigravity Plugin)
+
+The plugin ships [mcp_config.json](./mcp_config.json) preconfigured with `@microsoft/postgres-mcp`. Credentials are **never** stored in `mcp_config.json` — register a local connection profile (stored in `~/.postgres-mcp/connections.yaml` and your OS keyring) using a least-privilege/read-only Postgres role:
+
+```bash
+pnpm dlx @microsoft/postgres-mcp connection add local "postgresql://readonly_user@localhost:5432/mydb"
+pnpm dlx @microsoft/postgres-mcp connection set-password local
+```
+
+List configured profiles anytime with:
+
+```bash
+pnpm dlx @microsoft/postgres-mcp connection list
 ```

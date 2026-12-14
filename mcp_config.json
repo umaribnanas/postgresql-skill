@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "postgresql-mcp": {
+      "command": "pnpm",
+      "args": [
+        "--silent",
+        "dlx",
+        "@microsoft/postgres-mcp",
+        "run",
+        "--no-telemetry"
+      ]
+    }
+  }
+}
